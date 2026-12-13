@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LensaSkrip teleprompter</title>
+<meta name="claude:search" content="LensaSkrip ialah teleprompter web untuk pelajar dan pembuat video. Tampal skrip, laraskan saiz tulisan dan kelajuan, kemudian skrip bergulir di atas paparan kamera sambil video dirakam. Termasuk skrip video emas siap guna. A mobile teleprompter app with camera recording, countdown, mirror mode and saved scripts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1ea,#101418);--card:light-dark(#ffffff,#1a2026);--ink:light-dark(#15191d,#eef1f3);--mute:light-dark(#5d6670,#9aa5ae);
+--line:light-dark(#e2ddd2,#2a323a);--acc:#e8473b;--acc2:#ffd23f;--deep:#0f3d3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.hide{display:none!important}
+
+/* ---------- setup ---------- */
+#setup{max-width:640px;margin:0 auto;padding:0 16px 40px}
+header{background:var(--deep);color:#fff;margin:0 -16px;padding:22px 20px 26px;display:flex;align-items:center;gap:14px}
+.logo{width:48px;height:48px;border-radius:14px;background:var(--acc);display:grid;place-items:center;flex:none}
+.logo svg{width:28px;height:28px}
+header h1{font:800 26px/1.05 "Plus Jakarta Sans",sans-serif;margin:0}
+header p{margin:2px 0 0;opacity:.75;font-size:14px}
+.intro{background:var(--deep);color:#d9ece9;margin:0 -16px;padding:0 20px 22px;font-size:15px}
+.intro b{color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:16px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between{justify-content:space-between}
+h2{font:700 18px/1.2 "Plus Jakarta Sans",sans-serif;margin:0}
+.lib{background:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px}
+.presets{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.presets{display:grid;gap:6px}.presets label{font-size:14px;color:var(--mute);font-weight:700}
+.presets select{width:100%;border-color:#c9971f;background:light-dark(#fbf3dc,#2a2312);font-weight:700}
+.chip{min-height:40px;border-radius:999px;border:1px solid #c9971f;background:light-dark(#fbf3dc,#2a2312);padding:0 14px;font-size:14px;font-weight:700;text-align:left}
+.chip b{color:#c9971f;margin-right:4px}
+textarea{width:100%;min-height:220px;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);font-size:16px;line-height:1.5;resize:vertical}
+.stats{color:var(--mute);font-size:14px;margin-top:8px}
+.stats b{color:var(--ink)}
+.ghost{background:none;border:0;color:var(--mute);min-height:44px;padding:0 6px;font-size:14px}
+.ghost:hover{color:var(--acc)}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.ctl:last-child{border-bottom:0}
+.ctl label{font-weight:700}
+.ctl output{font:700 16px "Plus Jakarta Sans",sans-serif;color:var(--acc)}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:32px}
+.ctl small{grid-column:1/-1;color:var(--mute);font-size:13px;margin-top:-4px}
+select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px}
+.sw{position:relative;width:52px;height:30px;flex:none}
+.sw input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer;z-index:1}
+.sw span{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:.2s}
+.sw span::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px #0004}
+.sw input:checked+span{background:var(--acc)}
+.sw input:checked+span::after{transform:translateX(22px)}
+.sw input:focus-visible+span{outline:3px solid var(--acc2);outline-offset:2px}
+.go{width:100%;margin-top:18px;min-height:60px;border:0;border-radius:16px;background:var(--acc);color:#fff;font:800 20px "Plus Jakarta Sans",sans-serif;display:flex;align-items:center;justify-content:center;gap:10px}
+.go:disabled{opacity:.45;cursor:not-allowed}
+.note{color:var(--mute);font-size:13px;text-align:center;margin:14px 8px 0}
+
+/* ---------- library drawer ---------- */
+dialog{border:0;border-radius:20px;padding:0;width:min(560px,94vw);max-height:80vh;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0009}
+.dhead{display:flex;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid var(--line)}
+.dbody{padding:8px 16px 16px;overflow:auto;max-height:60vh}
+.item{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.item .t{flex:1}
+.item .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .t small{color:var(--mute)}
+.btn{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-weight:700}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.empty{color:var(--mute);padding:20px 0;text-align:center}
+
+/* ---------- prompter ---------- */
+#stage{position:fixed;inset:0;background:#000;color:#fff;overflow:hidden;z-index:10}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cam.selfie{transform:scaleX(-1)}
+#panel{position:absolute;left:0;right:0;top:0;height:46%;overflow:hidden;
+background:linear-gradient(#000d 0,#000b 75%,#0000 100%);
+-webkit-mask-image:linear-gradient(#0000 0,#000 14%,#000 78%,#0000 100%);mask-image:linear-gradient(#0000 0,#000 14%,#000 78%,#0000 100%)}
+#stage.nocam #panel{height:100%;background:#000}
+#scroller{position:absolute;left:0;right:0;top:0;padding:0 max(18px,5vw);will-change:transform}
+#text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-weight:700;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:0 2px 6px #000}
+#text.mirror{transform:scaleX(-1)}
+#marker{position:absolute;left:0;right:0;height:0;border-top:2px dashed #ffd23f99;pointer-events:none}
+#marker::before{content:"";position:absolute;left:4px;top:-9px;border:8px solid transparent;border-left:12px solid var(--acc2)}
+#topbar{position:absolute;left:0;right:0;bottom:120px;display:flex;justify-content:center;gap:10px;pointer-events:none}
+.pill{background:#000a;border-radius:99px;padding:6px 12px;font:700 14px "Plus Jakarta Sans",sans-serif;display:flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--acc);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+#prog{position:absolute;left:0;top:0;height:4px;background:var(--acc2);width:0}
+#bar{position:absolute;left:0;right:0;bottom:0;padding:14px 12px calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;background:linear-gradient(#0000,#000c)}
+.rb{width:52px;height:52px;border-radius:50%;border:0;background:#ffffff26;color:#fff;font:800 15px "Plus Jakarta Sans",sans-serif;display:grid;place-items:center;backdrop-filter:blur(6px)}
+.rb svg{width:24px;height:24px}
+.rb.big{width:68px;height:68px;background:#fff;color:#111}
+.rb.stop{background:var(--acc)}
+#count{position:absolute;inset:0;display:grid;place-items:center;font:800 min(40vw,240px)/1 "Plus Jakarta Sans",sans-serif;color:#fff;text-shadow:0 6px 30px #000;pointer-events:none}
+#toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#000c;padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;max-width:86vw}
+#toast.on{opacity:1}
+
+/* ---------- review ---------- */
+#review{position:fixed;inset:0;background:#0b0e11;color:#fff;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:16px}
+#review video{max-width:100%;max-height:64vh;border-radius:16px;background:#000}
+#review h2{font-size:22px}
+#review .row{justify-content:center}
+#review .btn{background:#ffffff1a;border-color:#ffffff33;color:#fff;min-width:120px}
+#review .btn.pri{background:var(--acc);border-color:var(--acc)}
+#review p{color:#aab4bd;font-size:14px;margin:0;text-align:center;max-width:460px}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}.sw span,.sw span::after{transition:none}}
+</style>
+</head>
+<body>
+
+<main id="setup">
+  <header>
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/><path d="M6.5 10h6M6.5 13.5h4"/></svg></div>
+    <div><h1>LensaSkrip</h1><p>Teleprompter untuk pelajar</p></div>
+  </header>
+  <p class="intro"><b>Tampal skrip, tekan Mula.</b> Teks bergulir di bahagian atas skrin, dekat dengan kamera, supaya mata anda nampak memandang penonton semasa merakam.</p>
+
+  <section class="card">
+    <div class="row between">
+      <h2>Skrip anda</h2>
+      <button class="lib" id="openLib" type="button">Skrip tersimpan (<span id="libCount">0</span>)</button>
+    </div>
+    <div class="presets"><label for="preset">Skrip video emas (<span id="presetN">0</span>)</label>
+      <select id="preset"><option value="">Pilih skrip untuk dimasukkan…</option></select></div>
+    <label for="script" class="hide">Skrip</label>
+    <textarea id="script" placeholder="Tampal atau taip skrip anda di sini…"></textarea>
+    <div class="row between">
+      <div class="stats"><b id="words">0</b> perkataan · anggaran <b id="dur">0:00</b></div>
+      <div class="row" style="gap:2px">
+        <button class="ghost" id="saveScript" type="button">Simpan skrip</button>
+        <button class="ghost" id="clearScript" type="button">Padam</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="ctl"><label for="size">Saiz tulisan</label><output id="sizeV">36</output><input type="range" id="size" min="20" max="80" step="2" value="36"></div>
+    <div class="ctl"><label for="speed">Kelajuan gulir</label><output id="speedV">4</output><input type="range" id="speed" min="1" max="10" value="4"><small id="wpm">≈ 140 patah perkataan seminit</small></div>
+    <div class="ctl"><label for="cd">Kiraan detik sebelum mula</label>
+      <select id="cd"><option value="0">Tiada</option><option value="3" selected>3 saat</option><option value="5">5 saat</option><option value="10">10 saat</option></select></div>
+    <div class="ctl"><label for="rec">Rakam video</label><span class="sw"><input type="checkbox" id="rec" checked><span></span></span><small>Matikan untuk guna sebagai teleprompter teks sahaja.</small></div>
+    <div class="ctl"><label for="back">Guna kamera belakang</label><span class="sw"><input type="checkbox" id="back"><span></span></span></div>
+    <div class="ctl"><label for="mir">Cermin teks</label><span class="sw"><input type="checkbox" id="mir"><span></span></span><small>Untuk kegunaan dengan kaca pemantul teleprompter.</small></div>
+  </section>
+
+  <button class="go" id="start" type="button" disabled>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Mula
+  </button>
+  <p class="note">Video kekal dalam peranti anda. Tiada apa dihantar ke mana-mana sehingga anda sendiri tekan Simpan atau Kongsi.</p>
+</main>
+
+<dialog id="lib">
+  <div class="dhead"><h2>Skrip tersimpan</h2><button class="btn" id="closeLib" type="button">Tutup</button></div>
+  <div class="dbody" id="libList"></div>
+</dialog>
+
+<div id="stage" class="hide" aria-live="polite">
+  <video id="cam" playsinline muted autoplay></video>
+  <div id="panel"><div id="scroller"><div id="text"></div></div><div id="marker"></div></div>
+  <div id="prog"></div>
+  <div id="topbar"><span class="pill hide" id="recPill"><span class="dot"></span><span id="clock">0:00</span></span><span class="pill" id="spdPill">Laju 4</span></div>
+  <div id="count" class="hide"></div>
+  <div id="toast"></div>
+  <div id="bar">
+    <button class="rb" id="slower" type="button" aria-label="Perlahankan">−</button>
+    <button class="rb" id="smaller" type="button" aria-label="Kecilkan tulisan">A-</button>
+    <button class="rb" id="restart" type="button" aria-label="Ulang dari awal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4h4"/></svg></button>
+    <button class="rb big" id="play" type="button" aria-label="Jeda"><svg id="icoPause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg id="icoPlay" class="hide" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+    <button class="rb stop" id="stop" type="button" aria-label="Berhenti"><svg viewBox="0 0 24 24" fill="#fff"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+    <button class="rb" id="bigger" type="button" aria-label="Besarkan tulisan">A+</button>
+    <button class="rb" id="faster" type="button" aria-label="Lajukan">+</button>
+  </div>
+</div>
+
+<section id="review" class="hide">
+  <h2>Rakaman siap</h2>
+  <video id="playback" controls playsinline></video>
+  <div class="row">
+    <button class="btn pri" id="dl" type="button">Simpan</button>
+    <button class="btn" id="share" type="button">Kongsi</button>
+    <button class="btn" id="again" type="button">Rakam semula</button>
+    <button class="btn" id="edit" type="button">Ubah skrip</button>
+  </div>
+  <p id="revNote"></p>
+</section>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v) }catch(e){ return d } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} }
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const ta = $('script'), size = $('size'), speed = $('speed'), cd = $('cd'), rec = $('rec'), back = $('back'), mir = $('mir');
+const wpmOf = s => 60 + s * 20;
+const countWords = t => (t.trim().match(/\S+/g) || []).length;
+const fmt = sec => { sec = Math.max(0, Math.round(sec)); return Math.floor(sec/60) + ':' + String(sec%60).padStart(2,'0') };
+
+/* ---- settings persistence ---- */
+const prefs = store.get('ls_prefs', {});
+ta.value = store.get('ls_draft', '');
+if (prefs.size) size.value = prefs.size;
+if (prefs.speed) speed.value = prefs.speed;
+if (prefs.cd != null) cd.value = prefs.cd;
+if (prefs.rec != null) rec.checked = prefs.rec;
+if (prefs.back != null) back.checked = prefs.back;
+if (prefs.mir != null) mir.checked = prefs.mir;
+
+function refresh(){
+  const w = countWords(ta.value);
+  $('words').textContent = w;
+  $('dur').textContent = fmt(w / wpmOf(+speed.value) * 60);
+  $('sizeV').textContent = size.value;
+  $('speedV').textContent = speed.value;
+  $('wpm').textContent = '≈ ' + wpmOf(+speed.value) + ' patah perkataan seminit';
+  $('start').disabled = w === 0;
+  store.set('ls_draft', ta.value);
+  store.set('ls_prefs', {size:+size.value, speed:+speed.value, cd:+cd.value, rec:rec.checked, back:back.checked, mir:mir.checked});
+}
+[ta, size, speed, cd, rec, back, mir].forEach(el => el.addEventListener('input', refresh));
+refresh();
+
+$('clearScript').onclick = () => { if (!ta.value) return; lastCleared = ta.value; ta.value = ''; refresh(); flashBtn($('clearScript'), 'Batal padam', () => { ta.value = lastCleared; refresh(); }); };
+let lastCleared = '';
+function flashBtn(btn, label, undo){
+  const old = btn.textContent, oldFn = btn.onclick;
+  btn.textContent = label;
+  btn.onclick = () => { undo(); reset(); };
+  const t = setTimeout(reset, 5000);
+  function reset(){ clearTimeout(t); btn.textContent = old; btn.onclick = oldFn; }
+}
+
+/* ---- library ---- */
+let lib = store.get('ls_lib', []);
+function saveLib(){ store.set('ls_lib', lib); $('libCount').textContent = lib.length; }
+function renderLib(){
+  $('libList').innerHTML = lib.length ? lib.map((s, i) => `
+    <div class="item"><div class="t"><b>${esc(s.title)}</b><small>${countWords(s.text)} perkataan · ${esc(new Date(s.at).toLocaleDateString('ms-MY'))}</small></div>
+    <button class="btn pri" data-use="${i}" type="button">Guna</button><button class="btn" data-del="${i}" type="button" aria-label="Padam ${esc(s.title)}">Padam</button></div>`).join('')
+    : '<p class="empty">Belum ada skrip disimpan. Tulis skrip, kemudian tekan “Simpan skrip”.</p>';
+}
+$('saveScript').onclick = () => {
+  const text = ta.value.trim(); if (!text) return;
+  const title = text.split('\n')[0].slice(0, 60);
+  const ex = lib.findIndex(s => s.text === text);
+  if (ex >= 0) lib.splice(ex, 1);
+  lib.unshift({title, text, at: Date.now()});
+  saveLib();
+  const b = $('saveScript'); b.textContent = 'Disimpan ✓'; setTimeout(() => b.textContent = 'Simpan skrip', 1500);
+};
+$('openLib').onclick = () => { renderLib(); $('lib').showModal(); };
+$('closeLib').onclick = () => $('lib').close();
+$('libList').onclick = e => {
+  const u = e.target.dataset.use, d = e.target.dataset.del;
+  if (u != null){ ta.value = lib[u].text; refresh(); $('lib').close(); }
+  if (d != null){ lib.splice(d, 1); saveLib(); renderLib(); }
+};
+saveLib();
+
+/* ---- preset: Skrip video emas ---- */
+const PRESET_GROUPS = [
+{g:"Skrip video emas (gaya viral)", items:[
+{t:"ASB, Tabung Haji atau emas?", x:`Data 23 tahun ni buktikan ASB bukan tempat paling untung untuk simpan duit... tapi ada satu syarat yang ramai tak tahu.
+
+Ramai pilih ASB sebab rasa paling selamat. Tapi kalau tuan puan salah faham syarat ni, duit simpanan boleh rugi masa paling diperlukan...
+Dengar sampai habis.
+
+Purata setahun, ASB bagi lebih kurang 6.7%. Tabung Haji 4.31%.
+Emas? 20.77%.
+Haa, jauh beza kan?
+
+Tapi tunggu dulu. Emas ni tak naik setiap tahun.
+Tahun 2013, emas pernah jatuh 28%. Kalau tuan puan perlukan duit tahun tu, memang sakit.
+
+Jadi soalan sebenar bukan mana paling untung.
+Soalannya, bila tuan puan nak guna duit tu?
+
+Nak guna dalam masa terdekat? Letak dalam ASB atau Tabung Haji.
+Boleh tunggu 2 tahun ke atas? Tukar jadi emas.
+Duit yang betul, di tempat yang betul. Barulah duit bekerja untuk tuan puan.
+
+Follow saya, sebab video seterusnya saya bongkar kenapa harga emas susah nak turun dalam jangka panjang.`},
+{t:"Harga emas akan sentiasa naik?", x:`RM1 juta tahun 2006 boleh jadi RM9.43 juta tahun 2026. Tanpa bisnes, tanpa buat apa-apa pun. Macam mana?
+
+Jawapannya ada pada sebuku roti Gardenia.
+Bila tuan puan faham benda ni, tuan puan takkan pandang emas dengan cara yang sama lagi.
+
+Pernah tak tuan puan nampak harga roti Gardenia turun? Tak pernah, kan?
+Sebab roti tu tak jadi makin mahal. Duit kita yang makin murah. Itulah inflasi.
+
+Tahun 80-an, 50 sen dah cukup anak makan kenyang di sekolah. Sekarang? Paling kurang RM5.
+
+Emas pula naik lebih 1100% sejak 1996.
+Sebab itulah RM1 juta yang ditukar jadi emas pada 2006, tahun 2026 nilainya jadi RM9.43 juta.
+
+Ya, dalam jangka pendek emas memang naik turun. Tapi selagi kerajaan terus cetak duit kertas, nilai duit akan terus jatuh.
+
+Jadi tuan puan, harga emas hari ini bukan mahal.
+Beberapa tahun lagi, harga hari ini yang akan nampak murah.
+Persoalannya, tuan puan nak mula sekarang, atau tunggu sampai lagi mahal?
+
+Follow saya, video seterusnya saya kongsi cara mula simpan emas dengan bajet kecil.`}
+]},
+{g:"E-book 5 Minit Emas: Persoalan asas tentang emas", items:[{"t": "1.1 ASB, Tabung Haji atau emas?", "x": "Tuan puan, ASB, Tabung Haji atau emas? Mana satu lebih baik?\n\nJawapannya bergantung pada tempoh simpanan. Simpanan jangka pendek? Pilih ASB atau Tabung Haji. Pulangannya konsisten, sekitar 4 hingga 5% setahun.\n\nSimpanan 2 tahun ke atas? Emas lebih baik. Tapi harga emas memang ada naik turun. Tahun 2013, harga emas jatuh 28%. Tahun 2024 pula, naik 45%. Sebab tu emas sesuai untuk simpanan lama.\n\nDuit nak guna dalam masa terdekat? ASB atau Tabung Haji. Duit nak simpan lama? Tukar jadi emas.\n\nHubungi Atie hari ini untuk mulakan tabungan emas."}, {"t": "1.2 Harga emas akan sentiasa naik?", "x": "Tuan puan, harga roti Gardenia confirm naik, kan?\n\nInflasi buat kita bayar lebih mahal untuk barang yang sama. Maksudnya, kuasa beli duit makin turun. Kalau roti pun naik, apatah lagi emas, rumah dan tanah.\n\nHarga emas dah naik 1100% sejak 1996. Sebenarnya, itu tanda nilai duit yang jatuh. Selagi kerajaan cetak wang kertas, nilai duit akan terus turun.\n\nKalau RM1 juta ditukar jadi emas tahun 2006, nilainya tahun 2026 jadi RM9.43 juta. Tapi ingat, jangka pendek harga emas tetap ada naik turun.\n\nSelamatkan nilai simpanan tuan puan. Hubungi Atie hari ini untuk mulakan tabungan emas."}, {"t": "1.3 Simpan emas boleh dapat pendapatan?", "x": "Tuan puan, simpan emas boleh dapat dividen ke?\n\nJawapannya: tak boleh. Emas tak ada pendapatan macam dividen ASB atau Tabung Haji.\n\nAWAS! Kalau ada pihak tawarkan pelaburan emas dengan pendapatan bulanan atau tahunan, itu skim cepat kaya bertopengkan emas. Red alert! Lari jauh-jauh.\n\nUntung emas datang dari satu cara je: beli masa harga rendah, jual masa harga tinggi.\n\nNak simpan emas cara yang betul? Hubungi Atie hari ini."}, {"t": "1.4 Cara buat untung dengan emas", "x": "Tuan puan, nak tahu strategi kaya dengan emas?\n\nAsasnya mudah: beli harga rendah, jual harga tinggi. Bila ada duit untuk simpan 2 tahun ke atas, tukar jadi emas. Lepas tu, simpan selama mungkin.\n\nJangan jual emas, kecuali ada peluang tukar kepada aset yang lebih baik. Contohnya, beli rumah bawah harga pasaran. Beli tanah yang mendatangkan hasil. Jadikan modal pusingan bisnes. Atau langsaikan pinjaman bank lebih awal untuk dapat rebat.\n\nEmas tu tabungan. Bukan duit belanja.\n\nHubungi Atie hari ini untuk mulakan tabungan emas."}, {"t": "1.5 Emas buat penyimpannya cepat kaya?", "x": "Tuan puan, kenapa penyimpan emas nampak makin lama makin kaya?\n\nHarga emas makin lama makin mahal. Tak ada satu zaman pun orang anggap emas murah.\n\nBila duit dah jadi emas, nafsu belanja hilang. Sebab nombor dalam akaun yang menggoda tu dah tak ada.\n\nSeronok duit ialah belanja. Seronok emas ialah simpan dan kumpul. Kepingan emas yang cantik buat kita nak kumpul lagi dan lagi.\n\nKerja bertahun tapi simpanan tak cukup? Tukar cara, menabung emas setiap bulan. Hubungi Atie hari ini."}, {"t": "1.6 Kelebihan emas berbanding aset lain", "x": "Tuan puan, ini 4 kelebihan emas yang ramai tak tahu.\n\nKerja bertahun tapi simpanan tak sampai 3 bulan gaji? Emas boleh jadi penyelesaian.\n\nTahun 80-an, 50 sen cukup untuk anak makan di sekolah. Sekarang kena RM5. Tapi 1 dinar zaman Nabi beli seekor kambing, hari ini pun masih boleh.\n\nEmas aset fizikal, macam hartanah. Tapi boleh beli sekecil 0.5 gram, bajet sekitar RM300.\n\nKalau jatuh bankrup atau nama disenarai hitam, harta boleh dibekukan. Kecuali emas. Ia benteng terakhir kewangan keluarga.\n\nHubungi Atie hari ini untuk mulakan tabungan emas."}, {"t": "1.7 Berapa banyak emas patut ada?", "x": "Tuan puan, berapa banyak emas setiap orang patut simpan?\n\nMenurut pakar kewangan Tuan Azizi Ali, simpan sekurang-kurangnya 10% dari jumlah kekayaan dalam bentuk emas.\n\nSebab tak ada siapa tahu berapa banyak emas tuan puan simpan. Emas juga tak boleh dibekukan, walaupun jatuh muflis.\n\nMula dengan tabiat 1 gram sebulan. Sasaran pertama: 100 gram satu keluarga. Lepas capai, sasar pula 1 kilogram satu keluarga.\n\nHubungi Atie hari ini untuk mulakan tabungan emas."}, {"t": "1.8 Perkara wajib tahu untuk elak rugi", "x": "Tuan puan, sebelum beli emas, wajib tahu 4 perkara ni.\n\nEmas tak ada dividen. Kalau ada janji pendapatan, itu scam.\n\nJangan guna duit yang nak pakai dalam masa kurang setahun. Guna duit simpanan 2 tahun ke atas je.\n\nJual beli emas dengan syarikat yang dipercayai je. Bukan dengan individu yang tak dikenali. Transaksi emas dipantau BNM bawah akta pengubahan wang haram.\n\nBeli emas mesti dapat emas fizikal. Boleh simpan sendiri, tanpa syarat wajib simpan dengan syarikat.\n\nHubungi Atie hari ini untuk mulakan tabungan emas."}, {"t": "1.9 Beli emas guna duit pinjaman?", "x": "Tuan puan, boleh ke beli emas guna duit pinjaman?\n\nTak sesuai.\n\nKalau masih ada hutang yang cajnya mahal, macam kad kredit 18% setahun, langsaikan hutang tu dulu. Tak berbaloi simpan emas yang untungnya sekitar 10%, kalau kos pinjaman lebih dari 10%.\n\nSelesaikan hutang. Lepas tu, baru mula menabung emas guna duit simpanan sendiri.\n\nDah bersedia? Hubungi Atie hari ini untuk mulakan tabungan emas."}, {"t": "1.10 Duit yang sesuai untuk beli emas", "x": "Tuan puan, tahun 1998 kos haji sama dengan 267 gram emas. Tahun 2026? 24 gram je.\n\nKos haji naik dari RM8,000 ke RM15,000. Tapi harga emas naik lebih laju. Jadi kalau tabung guna emas, kos haji makin murah.\n\nApa saja duit simpanan 2 tahun ke atas sesuai jadi emas. Dana kahwin. Deposit rumah atau tanah. Dana pendidikan anak. Dana haji atau umrah. Dana persaraan.\n\nTabung 1 gram sebulan. Dalam 5 tahun, tuan puan ada 60 gram. Cukup untuk kos haji.\n\nHubungi Atie hari ini untuk mulakan tabungan emas."}, {"t": "1.11 Zakat emas", "x": "Tuan puan, simpan emas kena zakat ke?\n\nEmas simpanan kena zakat 2.5% kalau cukup 85 gram, sama dengan 20 dinar. Dan dah disimpan sekurang-kurangnya 1 tahun hijrah.\n\nBarang kemas pun boleh kena zakat. Syaratnya, beratnya melebihi uruf yang Majlis Agama Islam negeri tetapkan, dan dah cukup 1 tahun hijrah.\n\nCara kira zakat, rujuk laman zakat.com.my.\n\nHubungi Atie hari ini untuk mulakan tabungan emas."}]},
+{g:"E-book 5 Minit Emas: Memilih emas terbaik", items:[{"t": "2.1 Barang kemas, gold bar atau dinar?", "x": "Tuan puan, nak simpan emas, beli rantai ke gold bar?\n\nBarang kemas dibuat untuk perhiasan. Untuk dipakai, bukan untuk disimpan.\n\nUntuk simpanan, pilih gold bar atau dinar 999.9. Satu, harga per gram sekitar 15% lebih murah. Dua, tak ada upah tukang. Tiga, spread atau susut nilai kurang dari 10%. Barang kemas pula 25 hingga 40%.\n\nNak bergaya? Beli barang kemas. Nak simpan? Beli gold bar atau dinar.\n\nHubungi Atie hari ini untuk mulakan tabungan emas."}, {"t": "2.2 Dinar atau gold bar?", "x": "Tuan puan, dinar atau gold bar, mana lagi untung?\n\nSama je! Harga per gram sama. Spread sama. Ketulenan pun sama, 999.9.\n\nBezanya cuma bentuk. Dinar bulat, gold bar segi empat. 1 dinar beratnya 4.25 gram.\n\nDinar ada dari 1.0625 gram sampai 42.5 gram. Gold bar pula dari 5 gram sampai 100 gram. Pilih ikut bajet dan citarasa.\n\nHubungi Atie hari ini untuk mulakan tabungan emas."}, {"t": "2.3 5 kriteria emas pelaburan terbaik", "x": "Tuan puan, emas paling murah tak semestinya paling untung.\n\nBanyak emas murah, tapi rugi bila nak jual. Jadi semak 5 kriteria ni sekali gus.\n\nSatu, harga lebih rendah dari kedai emas. Dua, spread tak lebih 10%. Tiga, stok tak ada had, boleh beli bila-bila masa. Empat, cawangan banyak, jimat kos nak beli atau jual. Lima, jaminan beli balik tanpa syarat cerewet. Contohnya, syarat emas mesti cantik atau sijil tak boleh hilang.\n\nNak tahu emas mana yang lepas 5 kriteria ni? Hubungi Atie hari ini."}, {"t": "2.4 Jenama emas di Malaysia", "x": "Tuan puan, ada banyak jenama emas di Malaysia. Ini 4 yang paling dikenali.\n\nPublic Gold. Lebih 80% penyimpan emas di Malaysia pilih jenama ni. Jual beli mudah guna app, emas dihantar dengan pos berinsuran. Diterima meluas di ar-rahnu.\n\nKijang Emas. Dijual di cawangan Maybank tertentu. Harga dan spread agak rendah, tapi susah dapat stok. Syarat beli balik cerewet.\n\nUOB jual pelbagai jenama emas antarabangsa. Kelebihan dan kekurangannya sama macam Kijang Emas.\n\nBank Muamalat jual emas Perth Mint. Ada emas fizikal dan akaun emas, saiz 5 hingga 100 gram.\n\nHubungi Atie hari ini untuk mulakan tabungan emas."}, {"t": "2.5 Kelebihan emas Public Gold", "x": "Tuan puan, kenapa lebih 80% penyimpan emas di Malaysia pilih Public Gold?\n\nPublic Gold syarikat emas pertama di Malaysia yang disahkan patuh syariah.\n\nHarga sekitar 15% lebih murah dari kedai emas. Spread nipis, 6 hingga 9% je. Stok tak ada had, walaupun masa harga jatuh.\n\nBeli 24 jam guna app. Emas dihantar terus dengan pos berinsuran. Ada 18 cawangan di Malaysia.\n\nJamin beli balik pada harga tinggi, walaupun emas calar, bengkok atau kemek.\n\nHubungi Atie hari ini untuk mulakan tabungan emas."}, {"t": "2.6 Akaun emas atau emas fizikal?", "x": "Tuan puan, akaun emas atau emas fizikal?\n\nEmas terbaik ialah emas di tangan sendiri. Kalau guna akaun emas, keluarkan emas fizikal bila gram dah cukup.\n\nPastikan proses keluarkan emas mudah, tanpa syarat rumit. Dan kosnya munasabah.\n\nContohnya, Akaun Emas GAP Public Gold. Mula serendah RM100. Tak ada komitmen. Boleh keluarkan emas dari 0.5 gram sampai 1 kilogram. Ada autodebit setiap bulan. Tak ada caj simpanan.\n\nHubungi Atie hari ini untuk buka Akaun Emas GAP."}]},
+{g:"E-book 5 Minit Emas: Strategi jual, beli dan pajak", items:[{"t": "3.1 Bila waktu terbaik beli emas?", "x": "Tuan puan, tunggu harga emas turun baru nak beli?\n\nItulah kesilapan pertama orang nak menabung emas. Tak pernah ada zaman orang anggap harga emas murah. Harga yang nampak mahal hari ini, akan nampak murah beberapa tahun lagi.\n\nCara terbaik, beli 1 gram pertama sebagai penanda harga. Lepas tu, tuan puan akan faham bila harga tinggi atau rendah.\n\nWaktu terbaik beli emas ialah bila ada duit simpanan 2 tahun ke atas, dan dah faham ilmu asas emas.\n\nHubungi Atie hari ini untuk mulakan tabungan emas."}, {"t": "3.2 Bila waktu terbaik jual emas?", "x": "Tuan puan, dah simpan emas. Bila patut jual?\n\nBila ada peluang tukar ke aset lebih baik. Contohnya, beli rumah bawah harga pasaran, atau modal pusingan bisnes.\n\nBila dah capai matlamat simpanan. Sampai masa naik haji, anak masuk universiti, atau nak bayar deposit rumah.\n\nBila ada hal kecemasan, dan duit simpanan kecemasan dah habis.\n\nSelain 3 keadaan ni, simpan je. Hubungi Atie hari ini untuk mulakan tabungan emas."}, {"t": "3.3 Di mana tempat terbaik jual emas?", "x": "Tuan puan, nak jual emas, pergi kedai mana?\n\nJawapannya, jual di tempat tuan puan beli.\n\nBeli emas Public Gold? Jual balik pada Public Gold. Beli emas Poh Kong? Jual balik di kedai Poh Kong.\n\nPengeluar asal akan beli balik pada harga lebih tinggi berbanding tempat lain.\n\nHubungi Atie hari ini untuk mulakan tabungan emas."}, {"t": "3.4 Jual barang kemas lama untuk beli gold bar?", "x": "Tuan puan, ada barang kemas lama. Patut tukar jadi gold bar?\n\nTak digalakkan. Jual barang kemas lama tu hanya bila perlu duit.\n\nKalau jual barang kemas untuk beli gold bar, tuan puan rugi dua kali spread. Pertama, spread barang kemas 25 hingga 40%. Kedua, spread gold bar yang baru dibeli, bawah 10%. Kalau simpan je barang kemas tu, kena sekali spread je.\n\nSimpan barang kemas lama. Mula tabungan gold bar guna duit simpanan baru.\n\nHubungi Atie hari ini untuk mulakan tabungan emas."}, {"t": "3.5 Jual atau pajak emas?", "x": "Tuan puan, perlu duit segera. Jual emas atau pajak?\n\nPenyimpan emas tegar tak jual emas, kecuali dalam 3 keadaan: tukar ke aset lebih baik, capai matlamat, atau kecemasan bila dana kecemasan dah habis.\n\nSelain tu, mereka pajak emas bila perlu tunai segera. Lepas tu, tebus balik secepat mungkin, dalam 6 hingga 12 bulan.\n\nUmumnya ar-rahnu bagi pinjaman 65% dari nilai emas, untuk 6 bulan tambah 6 bulan. Caj 1.15% dari nilai pinjaman. Polisi setiap ar-rahnu berbeza. Emas yang tak ditebus akan dilelong.\n\nTak mampu tebus dalam 12 bulan? Lebih baik jual je. Hubungi Atie hari ini untuk mulakan tabungan emas."}]},
+{g:"E-book 5 Minit Emas: Public Gold dan G100", items:[{"t": "4.1 Cara daftar sebagai ahli Public Gold", "x": "Tuan puan, nak daftar Public Gold tapi tak tahu mula dari mana?\n\nPertama, hubungi dealer Public Gold yang bertauliah dan tuan puan yakin. Daftar dengan dealer tu.\n\nLepas berjaya daftar, muat turun app Public Gold di Android atau iOS. Beli emas jadi lebih mudah.\n\nKalau dah ada PG Code, iaitu user ID Public Gold, terus guna untuk login dan beli.\n\nAda soalan? Dealer tuan puan akan bimbing. Hubungi Atie hari ini untuk daftar."}, {"t": "4.2 Bajet minimum untuk mula menabung emas", "x": "Tuan puan, ingat simpan emas perlu modal besar? Silap.\n\nDengan Akaun Emas GAP Public Gold, boleh mula serendah RM100. Tambah bila-bila masa, RM100 setiap kali beli.\n\nTak ada syarat wajib beli setiap bulan.\n\nBila cukup gram, boleh keluarkan gold bar 0.5 gram, ketulenan 999.9. Public Gold selalu keluarkan design baru. Top-up selalu supaya tak terlepas design yang berkenan.\n\nHubungi Atie hari ini untuk buka Akaun Emas GAP."}, {"t": "4.3 Boleh beli walk-in di cawangan?", "x": "Tuan puan, boleh ke terus datang cawangan Public Gold untuk beli emas?\n\nTak boleh. Public Gold tak terima belian walk-in.\n\nCawangan hanya untuk ambil emas saiz besar, iaitu 50 gram atau 10 dinar ke atas. Kena order, bayar dan buat appointment dulu.\n\nItem kecil, 20 gram atau 5 dinar ke bawah, dihantar terus dari HQ Penang guna pos berinsuran. Atau keluarkan guna mesin Gold ATM.\n\nHubungi Atie hari ini untuk mulakan tabungan emas."}, {"t": "4.4 Pos emas berinsuran (GIT) selamat ke?", "x": "Tuan puan, emas dihantar guna pos. Selamat ke?\n\nYa. Public Gold jamin emas sampai dengan selamat. Kalau hilang, diganti dengan yang baru.\n\nSetiap bungkusan dilindungi insurans 100%.\n\nHad berat satu bungkusan ialah 21.25 gram, sama dengan 5 dinar.\n\nBeli dari rumah, emas sampai depan pintu. Hubungi Atie hari ini."}, {"t": "4.5 Cara jual balik emas Public Gold", "x": "Tuan puan, perlu duit. Macam mana nak jual balik emas Public Gold?\n\nKalau emas fizikal di tangan, bawa ke mana-mana cawangan Public Gold. Boleh terus walk-in, tak perlu appointment.\n\nKalau emas dalam Akaun Emas GAP, login app Public Gold, tekan butang Sell. Bayaran masuk dalam 1 hingga 3 hari bekerja.\n\nMudah beli, mudah jual.\n\nHubungi Atie hari ini untuk mulakan tabungan emas."}, {"t": "4.6 Cara pastikan ketulenan emas Public Gold", "x": "Tuan puan, macam mana nak tahu emas tu tulen?\n\nSetiap kepingan emas Public Gold datang dengan sijil ketulenan. Disahkan oleh penilai bebas.\n\nNak lagi yakin? Minta staf Public Gold uji guna densimeter. Ada caj untuk setiap emas yang diuji.\n\nSejak beroperasi tahun 2008, belum ada laporan isu ketulenan emas Public Gold.\n\nHubungi Atie hari ini untuk mulakan tabungan emas."}, {"t": "4.7 Keistimewaan menyimpan emas bawah G100", "x": "Tuan puan, menabung emas tak perlu seorang diri.\n\nG100 ialah rangkaian dealer Public Gold terbesar. Bila tuan puan daftar bawah dealer G100, ini yang tuan puan dapat.\n\nWebinar Bina 1 Juta Pertama. Belajar cara betul bina kekayaan sambil menabung emas.\n\nServis dan bimbingan dari dealer yang terlatih.\n\nSupport group WhatsApp. Tuan puan tak ketinggalan berita terkini tentang emas dan Public Gold.\n\nHubungi Atie hari ini untuk daftar bawah G100."}]}
+];
+const PRESETS = PRESET_GROUPS.flatMap(g => g.items);
+{ let k = 0;
+  $('preset').insertAdjacentHTML('beforeend', PRESET_GROUPS.map(g => `<optgroup label="${esc(g.g)}">${g.items.map(p => `<option value="${k++}">${esc(p.t)}</option>`).join('')}</optgroup>`).join(''));
+  $('presetN').textContent = PRESETS.length; }
+$('preset').onchange = e => {
+  const i = e.target.value; if (i === '') return;
+  const prev = ta.value; ta.value = PRESETS[i].x; refresh();
+  if (prev.trim() && prev !== ta.value) flashBtn($('clearScript'), 'Batal tukar', () => { ta.value = prev; refresh(); });
+  e.target.value = '';
+};
+if (!ta.value.trim()){ ta.value = PRESETS[0].x; refresh(); }
+
+/* ---- prompter ---- */
+const stage = $('stage'), scroller = $('scroller'), txt = $('text'), panel = $('panel'), cam = $('cam');
+let stream = null, recorder = null, chunks = [], blob = null, mime = '';
+let pos = 0, playing = false, last = 0, raf = 0, pxPerSec = 40, recStart = 0, clockT = 0, wake = null, counting = false;
+
+function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1600); }
+
+function markerY(){ return panel.clientHeight * (stage.classList.contains('nocam') ? 0.35 : 0.42); }
+function layout(){
+  txt.style.fontSize = size.value + 'px';
+  txt.classList.toggle('mirror', mir.checked);
+  $('marker').style.top = markerY() + 'px';
+  scroller.style.paddingTop = markerY() + 'px';
+  scroller.style.paddingBottom = panel.clientHeight + 'px';
+  // speed from words-per-minute: text height / reading time
+  const w = countWords(txt.textContent) || 1;
+  const textH = txt.offsetHeight;
+  pxPerSec = textH / (w / wpmOf(+speed.value) * 60);
+  $('spdPill').textContent = 'Laju ' + speed.value;
+}
+function maxPos(){ return txt.offsetHeight; }
+function draw(){ scroller.style.transform = `translateY(${-pos}px)`; $('prog').style.width = Math.min(100, pos / maxPos() * 100) + '%'; }
+function tick(t){
+  if (!playing) return;
+  const dt = Math.min(0.1, (t - last) / 1000); last = t;
+  pos += pxPerSec * dt;
+  if (pos >= maxPos()){ pos = maxPos(); draw(); setPlaying(false); toast('Tamat skrip'); return; }
+  draw();
+  raf = requestAnimationFrame(tick);
+}
+function setPlaying(p){
+  playing = p;
+  $('icoPause').classList.toggle('hide', !p); $('icoPlay').classList.toggle('hide', p);
+  $('play').setAttribute('aria-label', p ? 'Jeda' : 'Sambung');
+  if (recorder && recorder.state !== 'inactive'){ try{ p ? recorder.resume() : recorder.pause() }catch(e){} }
+  cancelAnimationFrame(raf);
+  if (p){ last = performance.now(); raf = requestAnimationFrame(tick); }
+}
+
+function pickMime(){
+  if (!window.MediaRecorder) return '';
+  return ['video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+}
+
+async function openCamera(){
+  if (!rec.checked) return false;
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode: back.checked ? 'environment' : 'user', width:{ideal:1080}, height:{ideal:1920}}, audio:true});
+    cam.srcObject = stream; cam.classList.toggle('selfie', !back.checked);
+    await cam.play().catch(() => {});
+    return true;
+  }catch(e){ stream = null; return false; }
+}
+function closeCamera(){ if (stream){ stream.getTracks().forEach(t => t.stop()); stream = null; } cam.srcObject = null; }
+
+async function start(){
+  txt.textContent = ta.value.trim();
+  $('setup').classList.add('hide'); stage.classList.remove('hide');
+  const hasCam = await openCamera();
+  stage.classList.toggle('nocam', !hasCam);
+  if (rec.checked && !hasCam) toast('Kamera tidak dapat dibuka di sini. Mod teks sahaja.');
+  try{ wake = await navigator.wakeLock?.request('screen'); }catch(e){}
+  pos = 0; layout(); draw();
+  const n = +cd.value;
+  counting = true;
+  for (let i = n; i > 0; i--){
+    if (stage.classList.contains('hide')) return;
+    $('count').textContent = i; $('count').classList.remove('hide');
+    await new Promise(r => setTimeout(r, 1000));
+  }
+  counting = false;
+  $('count').classList.add('hide');
+  if (stage.classList.contains('hide')) return;
+  if (hasCam) beginRecording();
+  setPlaying(true);
+}
+
+function beginRecording(){
+  mime = pickMime(); chunks = [];
+  try{ recorder = new MediaRecorder(stream, mime ? {mimeType: mime} : undefined); }catch(e){ recorder = null; toast('Peranti ini tidak menyokong rakaman.'); return; }
+  recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+  recorder.onstop = showReview;
+  recorder.start(1000);
+  recStart = Date.now(); let paused = 0, pausedAt = 0;
+  $('recPill').classList.remove('hide');
+  clockT = setInterval(() => {
+    if (recorder?.state === 'paused'){ if (!pausedAt) pausedAt = Date.now(); return; }
+    if (pausedAt){ paused += Date.now() - pausedAt; pausedAt = 0; }
+    $('clock').textContent = fmt((Date.now() - recStart - paused) / 1000);
+  }, 250);
+}
+
+function stop(){
+  setPlaying(false); clearInterval(clockT); $('recPill').classList.add('hide');
+  try{ wake?.release(); }catch(e){} wake = null;
+  if (recorder && recorder.state !== 'inactive'){ recorder.stop(); }
+  else { leaveStage(); }
+}
+function leaveStage(){
+  closeCamera(); stage.classList.add('hide'); $('count').classList.add('hide');
+  recorder = null;
+}
+function showReview(){
+  const type = (mime || 'video/webm').split(';')[0];
+  blob = new Blob(chunks, {type});
+  leaveStage();
+  const v = $('playback'); if (v.src) URL.revokeObjectURL(v.src);
+  v.src = URL.createObjectURL(blob);
+  $('share').classList.toggle('hide', !(navigator.canShare && navigator.canShare({files:[new File([blob], 'x.' + ext(), {type})]})));
+  $('revNote').textContent = 'Saiz fail ' + (blob.size / 1048576).toFixed(1) + ' MB. Video belum dihantar ke mana-mana.';
+  $('review').classList.remove('hide');
+}
+const ext = () => (mime || '').includes('mp4') ? 'mp4' : 'webm';
+function fileName(){ const d = new Date(); const p = n => String(n).padStart(2,'0'); return `lensaskrip-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${ext()}`; }
+
+$('dl').onclick = () => {
+  const a = document.createElement('a'); a.href = $('playback').src; a.download = fileName();
+  document.body.appendChild(a); a.click(); a.remove();
+  $('revNote').textContent = 'Jika muat turun tidak bermula, tekan lama pada video dan pilih simpan.';
+};
+$('share').onclick = async () => {
+  try{ await navigator.share({files:[new File([blob], fileName(), {type: blob.type})], title:'Rakaman LensaSkrip'}); }
+  catch(e){ if (e.name !== 'AbortError') $('revNote').textContent = 'Kongsi tidak berjaya di peranti ini. Cuba Simpan.'; }
+};
+$('again').onclick = () => { $('review').classList.add('hide'); start(); };
+$('edit').onclick = () => { $('review').classList.add('hide'); $('setup').classList.remove('hide'); };
+
+$('start').onclick = start;
+$('play').onclick = () => { if (counting) return; if (!playing && pos >= maxPos()) pos = 0; setPlaying(!playing); };
+$('stop').onclick = () => { counting = false; stop(); if (!$('review').classList.contains('hide')) return; if (stage.classList.contains('hide')) $('setup').classList.remove('hide'); };
+$('restart').onclick = () => { pos = 0; draw(); toast('Dari awal'); };
+function bump(el, d){ const v = Math.min(+el.max, Math.max(+el.min, +el.value + d)); el.value = v; refresh(); layout(); }
+$('slower').onclick = () => { bump(speed, -1); toast('Laju ' + speed.value); };
+$('faster').onclick = () => { bump(speed, 1); toast('Laju ' + speed.value); };
+$('smaller').onclick = () => { const r = pos / maxPos(); bump(size, -4); pos = r * maxPos(); draw(); };
+$('bigger').onclick = () => { const r = pos / maxPos(); bump(size, 4); pos = r * maxPos(); draw(); };
+
+// tap panel to pause/resume, drag to scrub
+let drag = null;
+panel.addEventListener('pointerdown', e => { drag = {y: e.clientY, p: pos, moved: false}; panel.setPointerCapture(e.pointerId); });
+panel.addEventListener('pointermove', e => { if (!drag) return; const dy = e.clientY - drag.y; if (Math.abs(dy) > 6) drag.moved = true; if (drag.moved){ pos = Math.max(0, Math.min(maxPos(), drag.p - dy)); draw(); } });
+panel.addEventListener('pointerup', () => { if (drag && !drag.moved && !counting) $('play').click(); drag = null; });
+panel.addEventListener('wheel', e => { e.preventDefault(); pos = Math.max(0, Math.min(maxPos(), pos + e.deltaY)); draw(); }, {passive:false});
+
+document.addEventListener('keydown', e => {
+  if (stage.classList.contains('hide')) return;
+  const k = e.key;
+  if (k === ' ' ){ e.preventDefault(); $('play').click(); }
+  else if (k === 'ArrowUp'){ e.preventDefault(); $('faster').click(); }
+  else if (k === 'ArrowDown'){ e.preventDefault(); $('slower').click(); }
+  else if (k === 'ArrowLeft'){ pos = Math.max(0, pos - 120); draw(); }
+  else if (k === 'ArrowRight'){ pos = Math.min(maxPos(), pos + 120); draw(); }
+  else if (k === 'Escape'){ $('stop').click(); }
+  else if (k === '+' || k === '='){ $('bigger').click(); }
+  else if (k === '-'){ $('smaller').click(); }
+});
+window.addEventListener('resize', () => { if (!stage.classList.contains('hide')){ const r = pos / maxPos(); layout(); pos = r * maxPos(); draw(); } });
+}
+</script>
+</body>
+</html>
